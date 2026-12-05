@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" data-tone="euphoria">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F7F2EC">
+  <meta name="description" content="MYKEL — cinema, literature and the archival imagination. A living monograph of films, novels, essays and unbuilt worlds.">
+  <title>MYKEL — Cinema / Literature / Archive</title>
+  <link rel="stylesheet" href="./assets/fonts/fonts.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/home.css">
+  <link rel="stylesheet" href="./css/pages.css">
+  <link rel="stylesheet" href="./css/studio.css">
+</head>
+<body data-view="home">
+  <a class="skip-link" href="#main">Skip to the archive</a>
+
+  <div class="atmosphere" aria-hidden="true">
+    <span class="light-leak leak-one"></span>
+    <span class="light-leak leak-two"></span>
+    <span class="light-leak leak-three"></span>
+    <span class="grain-layer" id="grain-layer"></span>
+    <span class="vignette-layer"></span>
+  </div>
+
+  <div class="curtain" id="curtain" aria-hidden="true">
+    <div class="curtain-inner">
+      <span class="curtain-rule"></span>
+      <span class="curtain-stamp">EST. 2026 // ARCHIVE</span>
+      <span class="curtain-name">MYKEL</span>
+      <span class="curtain-sub">CINEMA / LITERATURE / ARCHIVE</span>
+    </div>
+  </div>
+
+  <div class="cursor-halo" id="cursor-halo" aria-hidden="true"><span id="cursor-label"></span></div>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="monogram" href="#/" aria-label="MYKEL, home">M.</a>
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="#/works" data-nav="works">Works</a>
+        <a href="#/articles" data-nav="articles">Articles</a>
+        <a href="#/ideas" data-nav="ideas">Ideas</a>
+        <a href="#/about" data-nav="about">About</a>
+      </nav>
+      <div class="header-tools">
+        <button class="tool-btn search-btn" id="search-btn" aria-label="Search the archive (Command K)">
+          <span aria-hidden="true">⌕</span><span class="tool-label">Search</span><kbd>⌘K</kbd>
+        </button>
+        <button class="tool-btn ambience-btn" id="ambience-btn" aria-pressed="false" aria-label="Toggle ambient sound">
+          <span class="sound-glyph" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="tool-label">Ambience</span>
+        </button>
+        <button class="tool-btn tone-btn" id="tone-btn" aria-label="Toggle daylight and nocturne tone" title="Daylight / Nocturne">
+          <span class="tone-dot" aria-hidden="true"></span>
+          <span class="tool-label">Daylight</span>
+        </button>
+        <a class="studio-pill" id="studio-pill" href="#/studio" hidden>Studio</a>
+      </div>
+      <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="site-footer" id="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="footer-mark" aria-hidden="true">M.</span>
+        <div>
+          <b>MYKEL</b>
+          <span>Cinema / Literature / Archive</span>
+        </div>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <span class="foot-label">Correspondence</span>
+          <a href="#/about">Send a letter</a>
+          <a href="#/about">Instagram</a>
+          <a href="#/about">Letterboxd</a>
+        </div>
+        <div>
+          <span class="foot-label">The Archive</span>
+          <a href="#/works">Works</a>
+          <a href="#/articles">Articles</a>
+          <a href="#/ideas">Ideas</a>
+        </div>
+        <div>
+          <span class="foot-label">Notice</span>
+          <p>A living monograph. All worlds are fictional. The studio is local to this device.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>EST. 2026 // ARCHIVE</span>
+        <button class="rose-mark" id="rose-mark" aria-label="Open the studio" title="A rose, pressed into the page.">✿</button>
+        <span>© 2026 MYKEL</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>
+
+  <div class="studio-dock" id="studio-dock" hidden>
+    <div class="dock-brand"><span class="dock-led"></span><b>STUDIO</b><span id="dock-state">DRAFT SAVED</span></div>
+    <div class="dock-actions">
+      <button type="button" data-studio="edit">Edit page</button>
+      <button type="button" data-studio="theme">Theme &amp; vibe</button>
+      <button type="button" data-studio="content">Sections</button>
+      <button type="button" data-studio="preview">Preview as visitor</button>
+      <button type="button" class="dock-publish" data-studio="publish">Publish</button>
+      <button type="button" data-studio="exit">Exit</button>
+    </div>
+  </div>
+
+  <div class="studio-drawer" id="studio-drawer" hidden>
+    <div class="drawer-head">
+      <span class="eyebrow">THE STUDIO</span>
+      <h2 id="drawer-title">Theme &amp; vibe</h2>
+      <button type="button" id="drawer-close" aria-label="Close studio drawer">×</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </div>
+
+  <div class="palette" id="palette" hidden>
+    <div class="palette-panel" role="dialog" aria-modal="true" aria-label="Search the archive">
+      <div class="palette-input-row">
+        <span aria-hidden="true">⌕</span>
+        <input id="palette-input" type="search" placeholder="Search works, essays, ideas, characters…" autocomplete="off" spellcheck="false">
+        <kbd>ESC</kbd>
+      </div>
+      <div class="palette-results" id="palette-results"></div>
+      <div class="palette-foot"><span>↑ ↓ to move</span><span>↵ to open</span><span>⌘K to close</span></div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
