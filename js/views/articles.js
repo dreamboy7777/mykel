@@ -2,15 +2,15 @@
    MYKEL — the editorial wing
    ============================================================ */
 
-import { articles } from '../data.js';
+import { visibleArticles } from '../content.js';
 import { articleCard } from './components.js';
 import { esc } from '../utils.js';
 
-const categories = ['All', 'Film study', 'Pamphlet archive', 'Character autopsy'];
-
 export function renderArticles() {
+  const articles = visibleArticles();
   const featured = articles.find(a => a.featured) || articles[0];
-  const rest = articles.filter(a => a.slug !== featured.slug);
+  const rest = articles.filter(a => a.slug !== featured?.slug);
+  const categories = ['All', ...new Set(articles.map(a => a.category).filter(Boolean))];
 
   return `<div class="page">
     <header class="page-hero">
@@ -23,7 +23,7 @@ export function renderArticles() {
           </div>
           <aside class="page-hero-aside">
             <p>Published irregularly. Filed under the films, objects, and psychological architectures that keep returning.</p>
-            <span class="tiny">04 ESSAYS / 01 COVER STORY / 02 SERIES</span>
+            <span class="tiny">${String(articles.length).padStart(2, '0')} ESSAYS / ${String(articles.filter(a => a.featured).length).padStart(2, '0')} COVER STORIES</span>
           </aside>
         </div>
       </div>
@@ -31,7 +31,7 @@ export function renderArticles() {
 
     <section class="section" style="padding-top:0">
       <div class="page-inner">
-        <a class="editorial-feature reveal" href="#/articles/${featured.slug}" data-cursor="READ">
+        ${featured ? `<a class="editorial-feature reveal" href="#/articles/${featured.slug}" data-category="${esc(featured.category)}" data-cursor="READ">
           <div class="ef-art">
             <span class="ef-art-label">${esc(featured.issue)} / Cover story</span>
           </div>
@@ -49,14 +49,23 @@ export function renderArticles() {
         </div>
 
         <div class="article-grid" id="article-grid">
-          <div class="article-stack">
-            ${articleCard(rest[0])}
-            ${articleCard(rest[1])}
+          ${rest.length ? `<div class="article-stack">
+            ${rest.slice(0, 2).map(a => articleCard(a)).join('')}
           </div>
           <div>
-            ${articleCard(rest[2], { variant: 'tall' })}
-          </div>
-        </div>
+            ${rest[2] ? articleCard(rest[2], { variant: 'tall' }) : ''}
+          </div>` : `<div class="empty-state reveal">
+            <span class="empty-mark">✎</span>
+            <h3>No other essays filed yet.</h3>
+            <p>The cover story is the whole review for now. Add more in the Control Room.</p>
+            <a class="btn" href="#/studio" data-open-studio-tab="articles">Write another essay <span class="arrow">→</span></a>
+          </div>`}
+        </div>` : `<div class="empty-state reveal">
+          <span class="empty-mark">✎</span>
+          <h3>No essays filed yet.</h3>
+          <p>The review is empty. Add the first article, its category, and its body in the Control Room.</p>
+          <a class="btn" href="#/studio" data-open-studio-tab="articles">Write the first essay <span class="arrow">→</span></a>
+        </div>`}
       </div>
     </section>
   </div>`;
@@ -70,10 +79,8 @@ export function mountArticles() {
     pill.addEventListener('click', () => {
       pills.forEach(p => p.classList.toggle('active', p === pill));
       const value = pill.dataset.categoryFilter;
-      if (feature) feature.hidden = value !== 'All' && value !== 'Film study';
-      for (const card of cards) {
-        card.hidden = value !== 'All' && card.dataset.category !== value;
-      }
+      if (feature) feature.hidden = value !== 'All' && feature.dataset.category !== value;
+      for (const card of cards) card.hidden = value !== 'All' && card.dataset.category !== value;
     });
   }
 }

@@ -3,8 +3,17 @@
    ============================================================ */
 
 import { esc } from '../utils.js';
+import { formatCountdown, formatScheduleDate } from '../content.js';
 
 export function cover(work, { large = false } = {}) {
+  if (work.coverImage) {
+    return `<div class="cover-art cover-photo${large ? ' large' : ''}" aria-hidden="true">
+      <img class="cover-img" src="${esc(work.coverImage)}" alt="">
+      <span class="cover-frame"></span>
+      <span class="cover-code">${esc(work.coverCode || 'ARCH')}</span>
+      <span class="cover-vertical">MYKEL</span>
+    </div>`;
+  }
   return `<div class="cover-art ${work.cover}${large ? ' large' : ''}" aria-hidden="true">
     <span class="cover-frame"></span>
     <span class="cover-code">${esc(work.coverCode || 'ARCH')}</span>
@@ -14,12 +23,21 @@ export function cover(work, { large = false } = {}) {
   </div>`;
 }
 
+export function releaseLine(work) {
+  if (!work.releaseAt) return '';
+  return `<div class="work-release" data-release="${esc(work.releaseAt)}">
+    <span class="wr-date">${esc(formatScheduleDate(work.releaseAt))}</span>
+    <span class="wr-count" data-countdown>${esc(formatCountdown(work.releaseAt))}</span>
+  </div>`;
+}
+
 export function workCard(work) {
   return `<a class="work-card reveal" href="#/works/${work.slug}" data-cursor="ENTER">
     ${cover(work)}
-    <div class="work-meta"><span>${esc(work.medium)} / ${esc(work.year)}</span><span class="status">${esc(work.status)}</span></div>
+    <div class="work-meta"><span>${esc([work.medium, work.genre, work.year].filter(Boolean).join(' / '))}</span><span class="status">${esc(work.status)}</span></div>
     <h3>${work.displayTitle || esc(work.title)}</h3>
     <p>${esc(work.logline)}</p>
+    ${releaseLine(work)}
     <span class="card-cta">Open dossier</span>
   </a>`;
 }

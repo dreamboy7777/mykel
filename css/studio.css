@@ -458,3 +458,90 @@ body.edit-mode [data-edit]:empty::before {
   .studio-work-row { align-items: flex-start; flex-direction: column; gap: 6px; }
   .sw-date { text-align: left; }
 }
+/* ------------------------------------------------------------
+   MYKEL — blank studio managers
+   ------------------------------------------------------------ */
+.studio-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 18px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  background: rgba(251, 248, 243, .44);
+  backdrop-filter: blur(10px);
+}
+[data-tone="nocturne"] .studio-tabs { background: rgba(34, 27, 39, .5); }
+.studio-tab {
+  padding: 10px 14px;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border: 1px solid transparent;
+  transition: color .2s, border-color .2s, background .2s;
+}
+.studio-tab:hover { color: var(--rose); }
+.studio-tab.active {
+  color: var(--cream);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.studio-tab-panel { display: none; }
+.studio-tab-panel.active { display: block; }
+.studio-tab-panel .studio-panel-card + .studio-panel-card { margin-top: 18px; }
+.studio-form-buttons { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.studio-form-buttons .btn { margin-top: 0; }
+.studio-check {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 9px !important;
+  padding: 10px 0;
+  font-family: var(--font-mono);
+  font-size: 7px !important;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-soft) !important;
+}
+.studio-check input { width: auto; }
+.studio-image-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}
+.studio-image-preview img {
+  width: 72px;
+  height: 96px;
+  object-fit: cover;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+.sw-sub {
+  display: block;
+  margin-top: 4px;
+  max-width: 62ch;
+  font-family: var(--font-mono);
+  font-size: 6px;
+  line-height: 1.6;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--silver);
+}
+.studio-work-row > div:first-child { min-width: 0; }
+.studio-work-row b { overflow-wrap: anywhere; }
+.studio-note code,
+.studio-panel-head code {
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  background: rgba(220, 208, 232, .18);
+  font-family: var(--font-mono);
+  font-size: .9em;
+}
+@media (max-width: 620px) {
+  .studio-tabs { gap: 2px; }
+  .studio-tab { flex: 1 1 auto; text-align: center; }
+  .studio-image-preview img { width: 58px; height: 78px; }
+}

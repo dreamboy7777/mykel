@@ -2,7 +2,7 @@
    MYKEL — the essay reader
    ============================================================ */
 
-import { getArticle, getWork } from '../data.js';
+import { getArticle, getWork } from '../content.js';
 import { renderArticleBody } from './components.js';
 import { esc, throttle } from '../utils.js';
 
@@ -35,7 +35,7 @@ export function renderArticle(slug) {
 
     <article class="article-body">
       <div class="reading prose" data-edit="article.${article.slug}.body">
-        ${renderArticleBody(article.body)}
+        ${article.body.length ? renderArticleBody(article.body) : `<p class="empty-state-line">This essay has no body yet. Add it in the Control Room.</p>`}
       </div>
       <div class="reading article-end">
         <h3>Echoes in my work</h3>

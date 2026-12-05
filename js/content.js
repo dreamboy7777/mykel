@@ -1,6 +1,6 @@
 /* ============================================================
    MYKEL — merged public content
-   Seed content + local studio edits + scheduled visibility.
+   Blank seed + local studio drafts + scheduled visibility.
    ============================================================ */
 
 import {
@@ -48,32 +48,45 @@ export function slugify(value) {
 }
 
 export function normalizeWork(work) {
-  const year = String(work.year || new Date().getFullYear());
+  const year = String(work.year || (work.releaseAt ? new Date(work.releaseAt).getFullYear() : new Date().getFullYear()));
   const medium = work.medium || 'Work';
   const status = work.status || 'In development';
+  const genre = work.genre || '';
+  let description = work.description;
+  if (typeof description === 'string') description = description.split(/\n{2,}/).map(s => s.trim()).filter(Boolean);
+  if (!Array.isArray(description) || !description.length) description = [''];
+  const galleryImages = Array.isArray(work.galleryImages) ? work.galleryImages : [];
   return {
     slug: work.slug || slugify(work.title),
     title: work.title || 'Untitled work',
     displayTitle: work.displayTitle || work.title || 'Untitled work',
     subtitle: work.subtitle || '',
     medium,
-    mediumLabel: work.mediumLabel || medium,
+    mediumLabel: work.mediumLabel || [medium, genre].filter(Boolean).join(' — '),
+    genre,
     year,
     yearSpan: work.yearSpan || year,
     status,
     motif: work.motif || '',
     cover: work.cover || 'cover-house',
+    coverImage: work.coverImage || '',
     coverCode: work.coverCode || 'ARCH-NEW',
     logline: work.logline || '',
-    description: Array.isArray(work.description) && work.description.length ? work.description : [''],
-    badges: Array.isArray(work.badges) && work.badges.length ? work.badges : [medium, status],
-    meta: Array.isArray(work.meta) && work.meta.length ? work.meta : [['FORMAT', medium], ['STATUS', status]],
+    description,
+    badges: Array.isArray(work.badges) && work.badges.length ? work.badges : [medium, genre, status].filter(Boolean),
+    meta: Array.isArray(work.meta) && work.meta.length ? work.meta : [
+      ['FORMAT', medium],
+      ['GENRE', genre || '—'],
+      ['STATUS', status],
+      ['RELEASE', work.releaseAt ? formatScheduleDate(work.releaseAt) : '—']
+    ],
     excerpt: Array.isArray(work.excerpt) && work.excerpt.length ? work.excerpt : [''],
     acts: Array.isArray(work.acts) ? work.acts : [],
     characters: Array.isArray(work.characters) ? work.characters : [],
     inspirations: Array.isArray(work.inspirations) ? work.inspirations : [],
     soundtrack: Array.isArray(work.soundtrack) ? work.soundtrack : [],
-    gallery: Array.isArray(work.gallery) && work.gallery.length ? work.gallery : ['Mood study'],
+    gallery: Array.isArray(work.gallery) && work.gallery.length ? work.gallery : (galleryImages.length ? galleryImages.map((_, i) => `Plate ${i + 1}`) : ['Mood study']),
+    galleryImages,
     log: Array.isArray(work.log) ? work.log : [],
     related: Array.isArray(work.related) ? work.related : [],
     releaseAt: work.releaseAt || '',
@@ -89,10 +102,8 @@ export function allWorks() {
 }
 
 export function isPublicWork(work) {
-  if (work.visibility === 'draft') return false;
-  if (work.visibility === 'scheduled' || work.releaseAt) {
-    if (isFuture(work.releaseAt)) return false;
-  }
+  if (work.visibility === 'draft' || work.visibility === 'private') return false;
+  if (work.visibility === 'scheduled' && isFuture(work.releaseAt)) return false;
   return true;
 }
 
@@ -110,18 +121,72 @@ export function getWork(slug) {
   return work;
 }
 
+export function normalizeArticle(article) {
+  const title = article.title || 'Untitled essay';
+  return {
+    slug: article.slug || slugify(title),
+    issue: article.issue || '',
+    category: article.category || '',
+    series: article.series || '',
+    title,
+    displayTitle: article.displayTitle || title,
+    subtitle: article.subtitle || '',
+    deck: article.deck || '',
+    date: article.date || '',
+    read: article.read || '',
+    cover: article.cover || '',
+    featured: !!article.featured,
+    body: Array.isArray(article.body) ? article.body : [],
+    relatedWorks: Array.isArray(article.relatedWorks) ? article.relatedWorks : [],
+    visibility: article.visibility || 'published',
+    publishAt: article.publishAt || ''
+  };
+}
+
+export function allArticles() {
+  const s = getState();
+  const seed = seedArticles.map(a => normalizeArticle(merge(a, s.articleOverrides?.[a.slug] || {})));
+  const custom = (s.customArticles || []).map(a => normalizeArticle(merge(a, s.articleOverrides?.[a.slug] || {})));
+  return [...seed, ...custom];
+}
+
+export function isPublicArticle(article) {
+  if (article.visibility === 'draft' || article.visibility === 'private') return false;
+  if (article.visibility === 'scheduled' && isFuture(article.publishAt)) return false;
+  return true;
+}
+
 export function visibleArticles() {
-  return seedArticles;
+  const all = allArticles();
+  if (isUnlocked()) return all;
+  return all.filter(isPublicArticle);
 }
 
 export function getArticle(slug) {
-  return seedArticles.find(a => a.slug === slug) || null;
+  const article = allArticles().find(a => a.slug === slug);
+  if (!article) return null;
+  if (!isUnlocked() && !isPublicArticle(article)) return null;
+  return article;
+}
+
+export function normalizeIdea(idea) {
+  return {
+    id: idea.id || `IDEA-${Date.now().toString(36).slice(-5).toUpperCase()}`,
+    type: idea.type || '',
+    title: idea.title || 'Untitled fragment',
+    spark: idea.spark || '',
+    maturity: Math.min(4, Math.max(1, Number(idea.maturity) || 1)),
+    visibility: idea.visibility || 'public',
+    tags: Array.isArray(idea.tags) ? idea.tags : [],
+    media: !!idea.media,
+    scheduledAt: idea.scheduledAt || ''
+  };
 }
 
 export function allIdeas() {
   const s = getState();
-  const seed = seedIdeas.map(i => merge(i, s.ideaOverrides?.[i.id] || {}));
-  const custom = (s.customIdeas || []).map(i => merge(i, s.ideaOverrides?.[i.id] || {}));
+  const seed = seedIdeas.map(i => normalizeIdea(merge(i, s.ideaOverrides?.[i.id] || {})));
+  const custom = (s.customIdeas || []).map(i => normalizeIdea(merge(i, s.ideaOverrides?.[i.id] || {})));
   return [...seed, ...custom];
 }
 
@@ -179,7 +244,7 @@ export function getSchedule({ includePast = false } = {}) {
   }
 
   for (const work of allWorks()) {
-    if (!work.releaseAt) continue;
+    if (!work.releaseAt || work.visibility === 'draft' || work.visibility === 'private') continue;
     items.push({
       id: `work-release-${work.slug}`,
       title: work.title,
@@ -192,7 +257,7 @@ export function getSchedule({ includePast = false } = {}) {
   }
 
   for (const idea of allIdeas()) {
-    if (!idea.scheduledAt) continue;
+    if (!idea.scheduledAt || idea.visibility === 'private') continue;
     items.push({
       id: `idea-release-${idea.id}`,
       title: idea.title,
@@ -226,6 +291,20 @@ export function formatScheduleTime(value) {
   return d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 }
 
+export function formatCountdown(value) {
+  if (!value) return '';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  const diff = d.getTime() - Date.now();
+  if (diff <= 0) return 'Out now';
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const secs = Math.floor((diff % 60000) / 1000);
+  if (days > 0) return `${days}d ${String(hours).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m`;
+  return `${String(hours).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
+}
+
 export function manuscriptLabel(meta) {
   if (!meta) return '';
   const d = new Date(meta.date || meta.createdAt || Date.now());
@@ -242,7 +321,7 @@ export function searchIndex() {
   for (const i of visibleIdeas()) if (i.visibility !== 'private') out.push({ title: i.title, meta: `${i.type} / ${i.id}`, href: '#/ideas', kind: 'idea' });
   for (const m of getManuscripts()) out.push({ title: m.title, meta: `Manuscript / ${manuscriptLabel(m)}`, href: '#/studio', kind: 'manuscript' });
   out.push({ title: 'About MYKEL', meta: 'Portrait / manifesto', href: '#/about', kind: 'page' });
-  out.push({ title: 'The Studio', meta: 'Private editing', href: '#/studio', kind: 'page' });
+  out.push({ title: 'The Control Room', meta: 'Private studio', href: '#/studio', kind: 'page' });
   return out;
 }
 

@@ -2,7 +2,7 @@
    MYKEL — global interface behaviour
    ============================================================ */
 
-import { searchIndex } from './content.js';
+import { searchIndex, formatCountdown } from './content.js';
 import { getState, setTone, getCopy } from './store.js';
 import { toggleAmbient } from './audio.js';
 import { qs, qsa, toast, debounce, isTouch } from './utils.js';
@@ -29,8 +29,27 @@ export function initUI() {
   initPalette();
   initSecret();
   initRose();
+  initCountdowns();
+  initStudioTabLinks();
   syncStudioChrome();
   window.addEventListener('studio:change', syncStudioChrome);
+}
+
+function initStudioTabLinks() {
+  document.addEventListener('click', e => {
+    const link = e.target.closest('[data-open-studio-tab]');
+    if (link) window.__mykelStudioTab = link.dataset.openStudioTab;
+  });
+}
+
+function initCountdowns() {
+  const update = () => {
+    document.querySelectorAll('[data-countdown][data-release]').forEach(el => {
+      el.textContent = formatCountdown(el.dataset.release);
+    });
+  };
+  update();
+  setInterval(update, 1000);
 }
 
 function initHeader() {

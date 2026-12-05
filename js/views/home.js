@@ -4,7 +4,7 @@
 
 import {
   visibleWorks, visibleArticles, publicIdeas, getProfile, getSite,
-  getTodayManuscript, getSchedule, formatScheduleDate, formatScheduleTime,
+  getTodayManuscript, getSchedule, formatScheduleDate, formatScheduleTime, formatCountdown,
   manuscriptLabel
 } from '../content.js';
 import { getState } from '../store.js';
@@ -49,7 +49,7 @@ export function renderHome() {
         <h1 class="hero-name hero-name-single" aria-label="MYKEL">
           <span class="first" data-edit="home.hero.first">MYKEL</span>
         </h1>
-        <p class="hero-epigraph" data-edit="home.hero.epigraph">${esc(site.epigraph)}<cite>${esc(site.epigraphCite)}</cite></p>
+        <p class="hero-epigraph" data-edit="home.hero.epigraph">${esc(site.epigraph)}${site.epigraphCite ? `<cite>${esc(site.epigraphCite)}</cite>` : ''}</p>
 
         <div class="portals">
           <a class="portal" href="#/works" data-cursor="ENTER">
@@ -73,9 +73,9 @@ export function renderHome() {
         </div>
 
         <div class="hero-marquee" aria-hidden="true">
-          <span class="hm-label">${nextRelease ? 'NEXT FROM THE ARCHIVE' : 'NOW SHOWING'}</span>
+          <span class="hm-label">${nextRelease ? 'NEXT FROM THE ARCHIVE' : 'ARCHIVE / OPEN'}</span>
           <i></i>
-          <span>${nextRelease ? `${esc(nextRelease.title)} / ${esc(formatScheduleDate(nextRelease.date))}` : 'THE HOUSE THAT REMEMBERS YOU / OUT NOW'}</span>
+          <span>${nextRelease ? `${esc(nextRelease.title)} / ${esc(formatScheduleDate(nextRelease.date))}` : 'AWAITING THE FIRST ENTRY'}</span>
           <i></i>
           <span>${esc(site.title)}</span>
         </div>
@@ -103,18 +103,18 @@ export function renderHome() {
         <div class="manifesto reveal">
           <div>
             <span class="eyebrow">A working manifesto</span>
-            <h2 class="h2" data-edit="home.manifesto.title">Beauty is the surface.<br><em>Obsession</em> is the room beneath it.</h2>
+            <h2 class="h2" data-edit="home.manifesto.title">The <em>manifesto</em>.</h2>
           </div>
           <div class="manifesto-side">
             <span class="manifesto-mark" aria-hidden="true">“</span>
-            <p class="prose" data-edit="home.manifesto.copy">I make work about rooms that remember, records that argue, and the small mechanical sounds a life makes when it is being filed. The archive is not a place I keep things. It is the way I keep looking.</p>
-            <span class="tiny">MYKEL / PORTLAND, OR</span>
+            <p class="prose" data-edit="home.manifesto.copy"></p>
+            <span class="tiny">MYKEL / THE ARCHIVE</span>
           </div>
         </div>
       </div>
     </div>
 
-    ${manuscript && sections.manuscripts !== false ? `<section class="section manuscript-section" aria-labelledby="manuscript-title">
+    ${sections.manuscripts === false ? '' : manuscript ? `<section class="section manuscript-section" aria-labelledby="manuscript-title">
       <div class="page-inner">
         <div class="section-head reveal">
           <div>
@@ -146,7 +146,23 @@ export function renderHome() {
           </button>
         </div>
       </div>
-    </section>` : ''}
+    </section>` : `<section class="section manuscript-section" aria-labelledby="manuscript-title">
+      <div class="page-inner">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">From the desk / today</span>
+            <h2 class="h2" id="manuscript-title">The <em>pages</em> of the day.</h2>
+          </div>
+          <p>Every day a new manuscript can be laid on the desk. The first page is waiting.</p>
+        </div>
+        <div class="empty-state reveal">
+          <span class="empty-mark">▤</span>
+          <h3>No manuscript on the desk yet.</h3>
+          <p>Upload a manuscript in the Control Room. Text and Markdown are turned into a PDF you can open and read here.</p>
+          <a class="btn" href="#/studio" data-open-studio-tab="manuscripts">Upload the first pages <span class="arrow">→</span></a>
+        </div>
+      </div>
+    </section>`}
 
     ${sections.works === false ? '' : `<section class="section" aria-labelledby="works-title">
       <div class="page-inner">
@@ -157,14 +173,19 @@ export function renderHome() {
           link: '#/works',
           linkLabel: 'Enter the pavilion'
         })}
-        <div class="works-feature">
-          <div>${featuredWorks[0] ? workCard(featuredWorks[0]) : ''}</div>
+        ${featuredWorks.length ? `<div class="works-feature">
+          <div>${workCard(featuredWorks[0])}</div>
           <div class="works-stack">${featuredWorks.slice(1).map(workCard).join('')}</div>
-        </div>
+        </div>` : `<div class="empty-state reveal">
+          <span class="empty-mark">◇</span>
+          <h3>No works catalogued yet.</h3>
+          <p>The pavilion is empty. Add a work, its genre, its cover, and its release date in the Control Room.</p>
+          <a class="btn" href="#/studio" data-open-studio-tab="works">Add the first work <span class="arrow">→</span></a>
+        </div>`}
       </div>
     </section>`}
 
-    ${sections.review === false || !featureArticle ? '' : `<section class="section section-tint" aria-labelledby="review-title">
+    ${sections.review === false ? '' : `<section class="section section-tint" aria-labelledby="review-title">
       <div class="page-inner">
         ${sectionHead({
           eyebrow: 'The Editorial Wing',
@@ -173,7 +194,7 @@ export function renderHome() {
           link: '#/articles',
           linkLabel: 'Read the review'
         })}
-        <div class="review-grid">
+        ${featureArticle ? `<div class="review-grid">
           <a class="review-feature reveal" href="#/articles/${featureArticle.slug}" data-cursor="READ">
             <div class="art">
               <span class="art-title">${featureArticle.displayTitle || esc(featureArticle.title)}</span>
@@ -193,7 +214,12 @@ export function renderHome() {
             </a>`).join('')}
             <a class="link-arrow" href="#/articles" style="margin-top:24px;align-self:flex-start">All essays</a>
           </div>
-        </div>
+        </div>` : `<div class="empty-state reveal">
+          <span class="empty-mark">✎</span>
+          <h3>No essays filed yet.</h3>
+          <p>The review is empty. Add the first article, its category, and its body in the Control Room.</p>
+          <a class="btn" href="#/studio" data-open-studio-tab="articles">Write the first essay <span class="arrow">→</span></a>
+        </div>`}
       </div>
     </section>`}
 
@@ -208,7 +234,7 @@ export function renderHome() {
         </div>
         <div class="release-list reveal">
           ${upcoming.map(item => `<div class="release-row">
-            <time>${esc(formatScheduleDate(item.date))}<span>${esc(formatScheduleTime(item.date))}</span></time>
+            <time>${esc(formatScheduleDate(item.date))}<span>${esc(formatScheduleTime(item.date))}</span><span class="release-count" data-release="${esc(item.date)}" data-countdown>${esc(formatCountdown(item.date))}</span></time>
             <div class="release-copy">
               <span>${esc(item.type || 'Release')}</span>
               ${item.workSlug ? `<a href="#/works/${esc(item.workSlug)}"><h4>${esc(item.title)}</h4></a>` : `<h4>${esc(item.title)}</h4>`}
@@ -229,14 +255,19 @@ export function renderHome() {
           link: '#/ideas',
           linkLabel: 'Open the vault'
         })}
-        <div class="vault-preview">
+        ${ideaPreview.length ? `<div class="vault-preview">
           ${ideaPreview.map(i => `<a class="vault-tease reveal" href="#/ideas" data-cursor="ENTER">
             <span class="vt-type">${esc(i.type)} / ${esc(i.id)}</span>
             <h3>${esc(i.title)}</h3>
             <p>${esc(i.spark)}</p>
             <span class="vt-foot"><span>${'●'.repeat(i.maturity)}${'○'.repeat(4 - i.maturity)}</span><span>${esc(i.visibility)}</span></span>
           </a>`).join('')}
-        </div>
+        </div>` : `<div class="empty-state empty-state-dark reveal">
+          <span class="empty-mark">✦</span>
+          <h3>The vault is empty.</h3>
+          <p>Add the first fragment, scene, character, or dream in the Control Room.</p>
+          <a class="btn" href="#/studio" data-open-studio-tab="ideas">Add the first idea <span class="arrow">→</span></a>
+        </div>`}
       </div>
     </section>`}
 
@@ -248,7 +279,7 @@ export function renderHome() {
           </div>
           <div class="about-copy reveal">
             <span class="eyebrow">The Auteur Portrait</span>
-            <h2 class="h2" id="about-title" data-edit="home.about.title">A quiet room with a <em>loud</em> memory.</h2>
+            <h2 class="h2" id="about-title" data-edit="home.about.title">The <em>portrait</em>.</h2>
             <p class="prose" data-edit="home.about.copy">${esc(profile.manifesto)}</p>
             <a class="btn" href="#/about">Read the director’s note <span class="arrow">→</span></a>
           </div>

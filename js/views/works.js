@@ -56,7 +56,7 @@ export function renderWorks() {
           </div>
         </div>
 
-        <div class="works-grid" id="works-gallery">
+        ${works.length ? `<div class="works-grid" id="works-gallery">
           ${works.map(w => `<div data-work data-filter="${esc(filterKey(w))}">${workCard(w)}</div>`).join('')}
         </div>
 
@@ -69,7 +69,12 @@ export function renderWorks() {
             <span class="wl-status">${esc(w.status)}</span>
             <span class="wl-arrow">↗</span>
           </a>`).join('')}
-        </div>
+        </div>` : `<div class="empty-state reveal">
+          <span class="empty-mark">◇</span>
+          <h3>No works catalogued yet.</h3>
+          <p>The pavilion is empty. Add a work, its genre, cover, and release date in the Control Room.</p>
+          <a class="btn" href="#/studio" data-open-studio-tab="works">Add the first work <span class="arrow">→</span></a>
+        </div>`}
       </div>
     </section>
   </div>`;

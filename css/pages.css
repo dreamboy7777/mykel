@@ -1506,3 +1506,195 @@ body.studio-unlocked .idea-card.private { display: inline-block; }
   .works-list-row .wl-status { display: none; }
   .log-row { grid-template-columns: 70px 1fr; }
 }
+
+/* ------------------------------------------------------------
+   MYKEL — blank archive additions
+   ------------------------------------------------------------ */
+.cover-art.cover-photo { background: #141016; }
+.cover-art .cover-img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cover-photo::after {
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, .08), transparent 34%),
+    linear-gradient(180deg, transparent 48%, rgba(0, 0, 0, .58));
+}
+.cover-photo .cover-code,
+.cover-photo .cover-vertical { z-index: 4; text-shadow: 0 1px 12px rgba(0, 0, 0, .8); }
+.cover-photo .cover-frame { z-index: 3; border-color: rgba(247, 242, 236, .38); }
+
+.work-release {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.work-release .wr-date { color: var(--silver); }
+.work-release .wr-count { color: var(--rose); font-variant-numeric: tabular-nums; }
+.work-release-detail {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.work-release-detail .wrd-label { color: var(--silver); }
+.work-release-detail .wrd-count { color: var(--rose); font-variant-numeric: tabular-nums; }
+.work-release-detail .wrd-date { color: var(--ink-soft); margin-left: auto; }
+
+.empty-state {
+  margin-top: clamp(28px, 4vw, 50px);
+  padding: clamp(38px, 6vw, 78px) clamp(22px, 4vw, 54px);
+  border: 1px dashed var(--line-strong);
+  background: rgba(255, 255, 255, .12);
+  text-align: center;
+}
+.empty-state .empty-mark {
+  display: block;
+  margin-bottom: 14px;
+  font-size: clamp(30px, 4vw, 48px);
+  line-height: 1;
+  color: var(--satin);
+}
+.empty-state h3 {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 4vw, 52px);
+  line-height: .96;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+.empty-state p {
+  max-width: 52ch;
+  margin: 12px auto 0;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+.empty-state .btn { margin-top: 24px; }
+.empty-state-dark {
+  border-color: rgba(247, 242, 236, .18);
+  background: rgba(247, 242, 236, .03);
+}
+.empty-state-dark h3 { color: var(--cream); }
+.empty-state-dark p { color: rgba(247, 242, 236, .58); }
+.empty-state-line {
+  padding: 18px 0;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--silver);
+}
+.release-row time .release-count { color: var(--rose); }
+.mood-tile.has-image::before { display: none; }
+.mood-tile.has-image img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mood-tile.has-image span {
+  z-index: 2;
+  color: #fff;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .9);
+}
+/* ------------------------------------------------------------
+   MYKEL — quick idea add on the vault page
+   ------------------------------------------------------------ */
+.idea-quick-form {
+  margin-bottom: 30px;
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid rgba(247, 242, 236, .18);
+  background: rgba(247, 242, 236, .045);
+  backdrop-filter: blur(10px);
+}
+.iqf-head,
+.iqf-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.iqf-head { margin-bottom: 16px; }
+.iqf-foot { margin-top: 16px; }
+.iqf-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.idea-quick-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-family: var(--font-mono);
+  font-size: 6px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: rgba(247, 242, 236, .55);
+}
+.idea-quick-form input,
+.idea-quick-form select,
+.idea-quick-form textarea {
+  width: 100%;
+  padding: 10px 11px;
+  border: 1px solid rgba(247, 242, 236, .18);
+  background: rgba(8, 6, 9, .34);
+  color: var(--cream);
+  font-family: var(--font-body);
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.idea-quick-form input:focus,
+.idea-quick-form select:focus,
+.idea-quick-form textarea:focus {
+  outline: none;
+  border-color: var(--rose);
+}
+.idea-quick-form .tiny { color: rgba(247, 242, 236, .42); }
+.idea-add-hint {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  padding: 16px 18px;
+  border: 1px dashed rgba(247, 242, 236, .18);
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(247, 242, 236, .48);
+}
+.idea-add-hint .link-arrow { border-color: rgba(247, 242, 236, .28); color: rgba(247, 242, 236, .72); }
+@media (max-width: 760px) {
+  .iqf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .iqf-grid { grid-template-columns: 1fr; }
+}

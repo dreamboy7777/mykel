@@ -25,14 +25,13 @@ export function renderAbout() {
             <h1 class="h1" data-edit="about.title">MYKEL</h1>
             <p class="lede" data-edit="about.lede">${esc(profile.manifesto)}</p>
             <div class="page-hero-meta">
-              <span><b>${esc(profile.role)}</b></span>
-              <span><b>${esc(profile.location)}</b></span>
-              <span><b>Status:</b> ${esc(profile.status)}</span>
-              <span><b>Archive:</b> Open</span>
+              <span><b>${esc(profile.role || '—')}</b></span>
+              <span><b>${esc(profile.location || '—')}</b></span>
+              <span><b>Status:</b> ${esc(profile.status || '—')}</span>
             </div>
           </div>
           <div class="about-portrait-large reveal" aria-hidden="true">
-            <span class="ap-stamp">Portrait study / Portland / 2026</span>
+            <span class="ap-stamp">Portrait study</span>
           </div>
         </div>
       </div>
@@ -43,21 +42,20 @@ export function renderAbout() {
         <div class="about-body reveal">
           <div>
             <span class="eyebrow" style="margin-bottom:18px">Director’s note</span>
-            ${profile.note.map((p, i) => `<p class="prose" data-edit="about.note.${i}">${p}</p>`).join('')}
+            ${profile.note.length ? profile.note.map((p, i) => `<p class="prose" data-edit="about.note.${i}">${p}</p>`).join('') : `<p class="empty-state-line">The director’s note is blank. Add it in the Control Room.</p>`}
           </div>
           <aside class="about-aside">
             <div class="aside-block">
               <h3>Currently</h3>
-              <p><b>Writing:</b> Concubine, Act II<br><b>Editing:</b> Lola’s Dream<br><b>Reading:</b> The World of Kanako pamphlet</p>
+              <p>${esc(profile.status || '—')}</p>
             </div>
             <div class="aside-block">
               <h3>Correspondence</h3>
-              <p>For letters, commissions, or a package with no return address:</p>
-              <p><b>hello@mykel.studio</b></p>
+              <p>${esc(profile.email || '—')}</p>
             </div>
             <div class="aside-block">
               <h3>Elsewhere</h3>
-              <p>Instagram / Letterboxd / Amazon Author / Proton</p>
+              <p>${esc(profile.elsewhere || '—')}</p>
             </div>
           </aside>
         </div>
@@ -73,14 +71,19 @@ export function renderAbout() {
           </div>
           <p>Click a name. Each one opens a short note on why it shaped the eye.</p>
         </div>
-        <div class="influence-grid reveal">
+        ${Object.values(profile.influences).some(items => items.length) ? `<div class="influence-grid reveal">
           ${Object.entries(profile.influences).map(([pillar, items]) => `<div class="influence-col">
             <h3>${esc(pillarLabels[pillar])}</h3>
             ${items.map((item, i) => `<button class="influence-item" type="button" data-pillar="${pillar}" data-index="${i}">
               ${esc(item.name)}<span>${esc(item.works)}</span>
             </button>`).join('')}
           </div>`).join('')}
-        </div>
+        </div>` : `<div class="empty-state reveal">
+          <span class="empty-mark">✧</span>
+          <h3>No influences added yet.</h3>
+          <p>The constellation is blank. Add the rooms, artists, and objects you keep returning to in the Control Room.</p>
+          <a class="btn" href="#/studio" data-open-studio-tab="about">Add an influence <span class="arrow">→</span></a>
+        </div>`}
       </div>
     </section>
 
@@ -91,15 +94,20 @@ export function renderAbout() {
             <span class="eyebrow">The Physical Archive</span>
             <h2 class="h2">Currently on the <em>desk</em>.</h2>
           </div>
-          <p>Four objects in rotation. The shelf changes; the habit does not.</p>
+          <p>Objects, books, and records currently in rotation. Add them in the Control Room.</p>
         </div>
-        <div class="desk-grid reveal">
+        ${profile.desk.length ? `<div class="desk-grid reveal">
           ${profile.desk.map(d => `<div class="desk-card">
             <span class="dc-label">${esc(d.label)}</span>
             <h4>${esc(d.title)}</h4>
             <p>${esc(d.note)}</p>
           </div>`).join('')}
-        </div>
+        </div>` : `<div class="empty-state reveal">
+          <span class="empty-mark">▤</span>
+          <h3>The desk is clear.</h3>
+          <p>Add the objects, books, and records currently in rotation in the Control Room.</p>
+          <a class="btn" href="#/studio" data-open-studio-tab="about">Add a desk entry <span class="arrow">→</span></a>
+        </div>`}
       </div>
     </section>`}
 
@@ -110,7 +118,7 @@ export function renderAbout() {
             <span class="eyebrow">Correspondence</span>
             <h2 class="h2">Send a <em>letter</em>.</h2>
             <p class="prose">Not a contact form. A piece of stationery. Tell me what you are working on, what you cannot stop thinking about, or which room you cannot leave.</p>
-            <p class="tiny" style="margin-top:20px">REPLIES WITHIN 3–5 DAYS / NO NEWSLETTER / NO FUNNEL</p>
+            <p class="tiny" style="margin-top:20px">CORRESPONDENCE / THE DESK IS LISTENING</p>
           </div>
           <form class="letter-form" id="letter-form">
             <label for="letter-name">Your name</label>

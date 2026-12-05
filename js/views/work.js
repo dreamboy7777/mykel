@@ -2,7 +2,7 @@
    MYKEL — the master dossier
    ============================================================ */
 
-import { getWork, getArticle, formatScheduleDate } from '../content.js';
+import { getWork, getArticle, formatScheduleDate, formatCountdown } from '../content.js';
 import { cover, metaRows } from './components.js';
 import { esc, openModal } from '../utils.js';
 
@@ -28,6 +28,11 @@ export function renderWork(slug) {
               ${work.badges.map(b => `<span class="badge ${b === work.status ? 'rose' : ''}">${esc(b)}</span>`).join('')}
               ${work.releaseAt ? `<span class="badge rose">${new Date(work.releaseAt) > new Date() ? 'Scheduled' : 'Released'} / ${esc(formatScheduleDate(work.releaseAt))}</span>` : ''}
             </div>
+            ${work.releaseAt ? `<div class="work-release-detail" data-release="${esc(work.releaseAt)}">
+              <span class="wrd-label">${new Date(work.releaseAt) > new Date() ? 'Releases in' : 'Released'}</span>
+              <span class="wrd-count" data-countdown>${esc(formatCountdown(work.releaseAt))}</span>
+              <span class="wrd-date">${esc(formatScheduleDate(work.releaseAt))}</span>
+            </div>` : ''}
             <p class="dossier-logline" data-edit="work.${work.slug}.logline">${esc(work.logline)}</p>
             <div class="dossier-actions">
               <button class="btn solid" type="button" data-excerpt>Read excerpt <span class="arrow">→</span></button>
@@ -42,18 +47,18 @@ export function renderWork(slug) {
 
     <section class="section" style="padding-top:0">
       <div class="page-inner">
-        <div class="dossier-section reveal">
+        ${work.description.some(p => String(p || '').trim()) ? `<div class="dossier-section reveal">
           <div class="label">
             <span class="eyebrow">01 / Premise</span>
             <h3>The narrative <em class="red">architecture</em></h3>
             <p>${esc(work.subtitle)}</p>
           </div>
           <div class="prose">
-            ${work.description.map((p, i) => `<p data-edit="work.${work.slug}.description.${i}">${esc(p)}</p>`).join('')}
+            ${work.description.filter(p => String(p || '').trim()).map((p, i) => `<p data-edit="work.${work.slug}.description.${i}">${esc(p)}</p>`).join('')}
           </div>
-        </div>
+        </div>` : ''}
 
-        <div class="dossier-section reveal">
+        ${work.acts.length ? `<div class="dossier-section reveal">
           <div class="label">
             <span class="eyebrow">02 / Structure</span>
             <h3>Acts &amp; <em class="red">movements</em></h3>
@@ -71,9 +76,9 @@ export function renderWork(slug) {
               </div>`).join('')}
             </div>
           </div>
-        </div>
+        </div>` : ''}
 
-        <div class="dossier-section reveal">
+        ${work.characters.length ? `<div class="dossier-section reveal">
           <div class="label">
             <span class="eyebrow">03 / Dossiers</span>
             <h3>The <em class="red">people</em> in the room</h3>
@@ -88,9 +93,9 @@ export function renderWork(slug) {
               <span class="ch-open">Open dossier →</span>
             </button>`).join('')}
           </div>
-        </div>
+        </div>` : ''}
 
-        <div class="dossier-section reveal">
+        ${work.inspirations.length ? `<div class="dossier-section reveal">
           <div class="label">
             <span class="eyebrow">04 / DNA &amp; Lineage</span>
             <h3>The <em class="red">inheritance</em></h3>
@@ -106,9 +111,9 @@ export function renderWork(slug) {
               </div>
             </div>`).join('')}
           </div>
-        </div>
+        </div>` : ''}
 
-        <div class="dossier-section reveal" id="soundtrack">
+        ${work.soundtrack.length ? `<div class="dossier-section reveal" id="soundtrack">
           <div class="label">
             <span class="eyebrow">05 / Sonic World</span>
             <h3>The <em class="red">sound</em> of the room</h3>
@@ -124,7 +129,7 @@ export function renderWork(slug) {
             </div>
             <p class="tiny" style="margin-top:16px">A full score is in development. The list above is the emotional order, not the final cue sheet.</p>
           </div>
-        </div>
+        </div>` : ''}
 
         <div class="dossier-section reveal">
           <div class="label">
@@ -133,11 +138,14 @@ export function renderWork(slug) {
             <p>Cover iterations, light studies, and the colors that survived the edit.</p>
           </div>
           <div class="mood-grid">
-            ${work.gallery.map((g, i) => `<button class="mood-tile" type="button" data-mood="${i}" aria-label="Open ${esc(g)}"><span>${esc(g)}</span></button>`).join('')}
+            ${work.gallery.map((g, i) => `<button class="mood-tile ${work.galleryImages[i] ? 'has-image' : ''}" type="button" data-mood="${i}" aria-label="Open ${esc(g)}">
+              ${work.galleryImages[i] ? `<img src="${esc(work.galleryImages[i])}" alt="">` : ''}
+              <span>${esc(g)}</span>
+            </button>`).join('')}
           </div>
         </div>
 
-        <div class="dossier-section reveal">
+        ${work.log.length ? `<div class="dossier-section reveal">
           <div class="label">
             <span class="eyebrow">07 / Production Log</span>
             <h3>Notes from the <em class="red">desk</em></h3>
@@ -149,7 +157,7 @@ export function renderWork(slug) {
               <p><b>${esc(entry.title)}</b>${esc(entry.body)}</p>
             </div>`).join('')}
           </div>
-        </div>
+        </div>` : ''}
 
         ${related.length ? `<div class="dossier-section reveal">
           <div class="label">
@@ -223,9 +231,10 @@ export function mountWork(slug) {
     tile.addEventListener('click', () => {
       const idx = Number(tile.dataset.mood);
       const caption = work.gallery[idx] || 'Mood study';
+      const image = work.galleryImages[idx];
       openModal(`<div>
         <span class="eyebrow">Moodboard / ${esc(work.title)}</span>
-        <div class="lightbox-art" style="margin:18px 0 14px"></div>
+        ${image ? `<img class="manuscript-image" src="${esc(image)}" alt="${esc(caption)}" style="margin:18px auto 14px">` : `<div class="lightbox-art" style="margin:18px 0 14px"></div>`}
         <p class="tiny">${esc(caption)} / ${esc(work.coverCode)}</p>
       </div>`, { wide: true, className: 'lightbox-modal' });
     });

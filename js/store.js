@@ -77,6 +77,8 @@ export const defaults = {
   manuscripts: [],
   workOverrides: {},
   customWorks: [],
+  articleOverrides: {},
+  customArticles: [],
   ideaOverrides: {},
   customIdeas: [],
   schedule: [],
@@ -333,6 +335,30 @@ export function updateIdea(id, patch) {
 export function deleteIdea(id) {
   state.customIdeas = state.customIdeas.filter(i => i.id !== id);
   delete state.ideaOverrides[id];
+  save();
+  window.dispatchEvent(new CustomEvent('studio:change', { detail: { state } }));
+}
+
+export function addArticle(article) {
+  state.customArticles.push(article);
+  save();
+  window.dispatchEvent(new CustomEvent('studio:change', { detail: { state } }));
+}
+
+export function updateArticle(slug, patch) {
+  const idx = state.customArticles.findIndex(a => a.slug === slug);
+  if (idx === -1) {
+    state.articleOverrides[slug] = merge(state.articleOverrides[slug] || {}, patch);
+  } else {
+    state.customArticles[idx] = merge(state.customArticles[idx], patch);
+  }
+  save();
+  window.dispatchEvent(new CustomEvent('studio:change', { detail: { state } }));
+}
+
+export function deleteArticle(slug) {
+  state.customArticles = state.customArticles.filter(a => a.slug !== slug);
+  delete state.articleOverrides[slug];
   save();
   window.dispatchEvent(new CustomEvent('studio:change', { detail: { state } }));
 }
